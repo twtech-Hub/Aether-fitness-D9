@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Philosophy | AETHER Ethos</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aether: {
+                            base: '#050505',
+                            glass: 'rgba(255, 255, 255, 0.03)',
+                            glassDark: 'rgba(0, 0, 0, 0.4)',
+                            cyan: '#00E5FF',
+                            magenta: '#FF007F',
+                            purple: '#7000FF',
+                            text: '#F3F4F6'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Playfair Display"', 'serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    },
+                    animation: {
+                        'aurora': 'aurora 15s ease infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'morph': 'morph 8s ease-in-out infinite',
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        aurora: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        morph: {
+                            '0%, 100%': { borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' },
+                            '50%': { borderRadius: '30% 60% 70% 40% / 50% 60% 30% 60%' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background-color: #050505; 
+            color: #F3F4F6; 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden;
+            cursor: none; 
+        }
+        
+        ::-webkit-scrollbar { display: none; }
+        
+        .bg-aurora {
+            background: linear-gradient(-45deg, #050505, #1a0033, #001a33, #050505);
+            background-size: 400% 400%;
+            animation: aurora 15s ease infinite;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+        }
+
+        /* Custom Liquid Cursor */
+        #cursor-dot {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background-color: #00E5FF; border-radius: 50%; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+        }
+        #cursor-aura {
+            position: fixed; top: 0; left: 0; width: 40px; height: 40px;
+            border: 1px solid rgba(0, 229, 255, 0.5); border-radius: 50%; pointer-events: none;
+            z-index: 9998; transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, transform 0.1s ease-out;
+        }
+        .hovering #cursor-dot { width: 0; height: 0; }
+        .hovering #cursor-aura { width: 80px; height: 80px; background: rgba(255,0,127,0.1); border-color: #FF007F; backdrop-filter: blur(2px); }
+
+        /* Magnetic Orb Navigation */
+        #magnetic-orb {
+            position: fixed; top: 40px; right: 40px; width: 60px; height: 60px;
+            background: linear-gradient(135deg, #00E5FF, #7000FF);
+            border-radius: 50%; z-index: 100; cursor: none;
+            box-shadow: 0 0 30px rgba(112, 0, 255, 0.4);
+            display: flex; justify-content: center; align-items: center;
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        #glass-menu {
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+        }
+        #glass-menu.active { opacity: 1; pointer-events: all; }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Flow Chart Interactive */
+        #flow-matrix {
+            position: relative; overflow: hidden;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+        }
+        #flow-cursor {
+            position: absolute; width: 100px; height: 100px;
+            background: radial-gradient(circle, rgba(0,229,255,0.4) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+            transform: translate(-50%, -50%); transition: opacity 0.3s; opacity: 0;
+        }
+    </style>
+</head>
+<body class="bg-aurora">
+
+    <div id="cursor-dot" class="hidden md:block"></div>
+    <div id="cursor-aura" class="hidden md:block"></div>
+
+    <div id="preloader" class="fixed inset-0 z-[200] bg-aether-base flex items-center justify-center transition-opacity duration-1000">
+        <div class="w-32 h-32 bg-gradient-to-tr from-aether-purple to-aether-cyan animate-morph flex items-center justify-center shadow-[0_0_50px_rgba(112,0,255,0.5)]">
+            <span class="font-heading italic text-white text-2xl">E</span>
+        </div>
+    </div>
+
+    <div id="magnetic-orb" class="magnetic-el">
+        <i class="fa-solid fa-bars text-white text-xl pointer-events-none"></i>
+    </div>
+
+    <div id="glass-menu" class="fixed inset-0 z-[90] bg-aether-glassDark flex flex-col justify-center items-center">
+        <div class="absolute top-10 right-10 flex gap-4">
+            <span class="font-body text-xs tracking-[0.2em] text-aether-text uppercase mt-2 opacity-50">Close Portal</span>
+            <button id="close-menu" class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors magnetic-el">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+        
+        <nav class="text-center space-y-6 md:space-y-10">
+            <a href="index.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">The Source</a>
+            <a href="ethos.html" class="block font-heading text-5xl md:text-7xl italic text-transparent bg-clip-text bg-gradient-to-r from-aether-cyan to-white hover:scale-105 transition-transform magnetic-el">Philosophy</a>
+            <a href="movements.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">Movements</a>
+            <a href="guides.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">Guides</a>
+            <a href="schedule.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">The Rhythm</a>
+            <a href="pricing.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">Exchange</a>
+            <a href="tools.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">Bio-Sync</a>
+            <a href="contact.html" class="block font-heading text-5xl md:text-7xl text-white/50 hover:text-white hover:scale-105 transition-all magnetic-el">Portal</a>
+        </nav>
+        
+        <div class="absolute bottom-10 text-center w-full">
+            <p class="font-body text-[10px] tracking-[0.3em] uppercase opacity-40">Gulshan • Banani • Baridhara</p>
+        </div>
+    </div>
+
+    <header class="relative min-h-[90vh] flex flex-col justify-center px-6 md:px-20 overflow-hidden">
+        <div class="absolute top-0 right-0 w-[80vw] h-[80vw] max-w-[800px] max-h-[800px] bg-gradient-to-bl from-aether-purple/20 to-transparent rounded-full blur-[100px] -z-10"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto w-full text-center reveal">
+            <h1 class="font-heading text-5xl md:text-[7rem] leading-tight mb-8 font-light">
+                THE ARCHITECTURE <br>
+                <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-aether-cyan to-aether-magenta">OF SILENCE.</span>
+            </h1>
+            <p class="font-body text-lg md:text-xl text-white/60 max-w-3xl mx-auto font-light leading-relaxed">
+                We observed the fitness industry and saw a reflection of the outside world: loud, chaotic, and ego-driven. Aether was conceptualized as the exact opposite.
+            </p>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-float">
+            <i class="fa-solid fa-droplet text-aether-cyan opacity-50 text-xl"></i>
+        </div>
+    </header>
+
+    <section class="py-32 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-center reveal">
+            <div class="glass-panel p-2">
+                <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=800" class="w-full h-[600px] object-cover rounded-[1.8rem] opacity-70 mix-blend-luminosity">
+            </div>
+            <div>
+                <span class="font-body text-[10px] tracking-[0.3em] uppercase text-aether-cyan mb-6 block">01 / The Catalyst</span>
+                <h2 class="font-heading text-4xl md:text-5xl italic font-light leading-tight mb-8">
+                    In a city of twenty million, space is <span class="text-white">the ultimate luxury.</span>
+                </h2>
+                <div class="space-y-6 font-body text-white/60 leading-relaxed font-light">
+                    <p>Dhaka operates on sensory overload. The relentless traffic, the corporate pressure of Gulshan and Banani, and the perpetual digital connection leave the nervous system in a state of chronic fight-or-flight.</p>
+                    <p>When you enter a traditional gym, this chaos is merely amplified with blaring music, glaring neon lights, and crowded floors. You are moving, but your mind is static.</p>
+                    <p>Aether was designed by a collective of neuroscientists and architects to act as a physical void. A space where external stimuli are reduced to absolute zero, allowing you to hear your own breath.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 relative overflow-hidden">
+        <div class="max-w-5xl mx-auto px-6 space-y-32">
+            
+            <div class="text-center reveal mb-16">
+                <h2 class="font-heading text-5xl md:text-6xl mb-4">Sensory <span class="italic text-white/50">Engineering.</span></h2>
+                <p class="font-body text-white/50">How we hacked the physical environment.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-12 reveal">
+                <div class="md:w-1/3 flex justify-center md:justify-end">
+                    <div class="w-32 h-32 rounded-full border border-aether-cyan flex items-center justify-center text-aether-cyan text-4xl shadow-[0_0_50px_rgba(0,229,255,0.2)]">
+                        <i class="fa-regular fa-eye-slash"></i>
+                    </div>
+                </div>
+                <div class="md:w-2/3 border-l border-white/10 pl-8 md:pl-12">
+                    <h3 class="font-heading text-3xl mb-4 text-white">Visual Deprivation</h3>
+                    <p class="font-body text-white/60 leading-relaxed mb-4">We eliminated all mirrors from our movement spaces. Mirrors breed ego, judgment, and distraction. Without them, you are forced to rely on proprioception—feeling the movement from within rather than observing it from without.</p>
+                    <p class="font-body text-xs tracking-widest uppercase text-aether-cyan">Lighting: 2700K Warm Ambient</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row-reverse items-center gap-12 reveal">
+                <div class="md:w-1/3 flex justify-center md:justify-start">
+                    <div class="w-32 h-32 rounded-full border border-aether-magenta flex items-center justify-center text-aether-magenta text-4xl shadow-[0_0_50px_rgba(255,0,127,0.2)]">
+                        <i class="fa-solid fa-headphones-simple"></i>
+                    </div>
+                </div>
+                <div class="md:w-2/3 border-r border-white/10 pr-8 md:pr-12 text-right">
+                    <h3 class="font-heading text-3xl mb-4 text-white">Acoustic Resonance</h3>
+                    <p class="font-body text-white/60 leading-relaxed mb-4">Traditional hype music spikes adrenaline prematurely. Aether's audio architecture utilizes 432Hz binaural beats and deep ambient soundscapes to synchronize brainwaves into a deep state of focus.</p>
+                    <p class="font-body text-xs tracking-widest uppercase text-aether-magenta">Acoustics: Devialet Integration</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-12 reveal">
+                <div class="md:w-1/3 flex justify-center md:justify-end">
+                    <div class="w-32 h-32 rounded-full border border-aether-purple flex items-center justify-center text-aether-purple text-4xl shadow-[0_0_50px_rgba(112,0,255,0.2)]">
+                        <i class="fa-solid fa-wind"></i>
+                    </div>
+                </div>
+                <div class="md:w-2/3 border-l border-white/10 pl-8 md:pl-12">
+                    <h3 class="font-heading text-3xl mb-4 text-white">Atmospheric Purity</h3>
+                    <p class="font-body text-white/60 leading-relaxed mb-4">You cannot heal in the same environment that makes you sick. Our entire facility is pressurized and scrubbed by hospital-grade HEPA filters, maintaining an AQI of near-zero regardless of the Dhaka smog outside.</p>
+                    <p class="font-body text-xs tracking-widest uppercase text-aether-purple">Purity: H13 Filtration Active</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-32 relative z-10">
+        <div class="max-w-6xl mx-auto px-6 reveal">
+            <div class="text-center mb-16">
+                <h2 class="font-heading text-4xl md:text-5xl mb-4">The Psychology of <span class="italic text-aether-cyan">Flow.</span></h2>
+                <p class="font-body text-white/60 max-w-2xl mx-auto">Interact with the matrix below. Flow occurs when the challenge of the movement perfectly matches your physical skill level. We program every session to keep you in this exact channel.</p>
+            </div>
+
+            <div class="glass-panel p-8 md:p-16 relative">
+                <div id="flow-matrix" class="w-full h-80 md:h-[500px] border border-white/10 rounded-2xl cursor-crosshair relative magnetic-el">
+                    <div class="absolute left-6 top-6 bottom-6 w-px bg-white/20"></div>
+                    <div class="absolute left-6 bottom-6 right-6 h-px bg-white/20"></div>
+                    <span class="absolute left-8 top-6 font-body text-[10px] uppercase tracking-widest text-white/50 -rotate-90 origin-top-left">Challenge Level</span>
+                    <span class="absolute right-6 bottom-2 font-body text-[10px] uppercase tracking-widest text-white/50">Skill Level</span>
+                    
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+                        <line x1="0" y1="100%" x2="100%" y2="0" stroke="rgba(0,229,255,0.2)" stroke-width="60" />
+                        <line x1="0" y1="100%" x2="100%" y2="0" stroke="rgba(0,229,255,0.8)" stroke-width="2" stroke-dasharray="5,5" />
+                    </svg>
+
+                    <div id="flow-cursor"></div>
+
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none transition-all duration-300" id="flow-text-container">
+                        <h3 class="font-heading text-4xl md:text-6xl text-white/20 blur-[2px]" id="flow-state-text">ENTER MATRIX</h3>
+                        <p class="font-body text-xs tracking-[0.2em] text-aether-cyan mt-2 opacity-0" id="flow-desc-text">Hover to analyze state.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="py-10 border-y border-white/10 overflow-hidden flex whitespace-nowrap bg-white/5 backdrop-blur-sm">
+        <div class="font-heading text-3xl md:text-5xl italic font-light text-white animate-marquee flex items-center w-[200%]">
+            <span class="mx-12">Breathe.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Move.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Flow.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Transcend.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Breathe.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Move.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Flow.</span> <span class="text-aether-cyan opacity-50">✦</span>
+            <span class="mx-12">Transcend.</span> <span class="text-aether-cyan opacity-50">✦</span>
+        </div>
+    </div>
+
+    <section class="py-32 relative z-10">
+        <div class="max-w-4xl mx-auto px-6 text-center reveal">
+            <div class="w-20 h-20 mx-auto rounded-full overflow-hidden mb-8 border border-white/20 p-1">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200" class="w-full h-full object-cover rounded-full grayscale">
+            </div>
+            <h2 class="font-heading text-2xl md:text-4xl font-light leading-relaxed text-white/90 mb-8">
+                "We didn't build a gym for people to look good in the mirror. We built a sanctuary for people to <span class="italic text-aether-magenta">feel good in their minds.</span> Aether is a bio-hack for the modern professional."
+            </h2>
+            <p class="font-body text-sm tracking-widest uppercase text-aether-cyan font-semibold">Tariq M.</p>
+            <p class="font-body text-[10px] tracking-[0.2em] uppercase text-white/40 mt-1">Lead Architect & Founder</p>
+        </div>
+    </section>
+
+    <section class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-t from-aether-cyan/20 to-transparent -z-10 blur-[50px]"></div>
+        <div class="max-w-3xl mx-auto px-6 text-center reveal">
+            <h2 class="font-heading text-5xl md:text-7xl mb-8">Ready to <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-aether-cyan to-white">Move?</span></h2>
+            <p class="font-body text-white/60 mb-12 text-lg">The philosophy is understood. Now, experience the physical execution.</p>
+            <a href="movements.html" class="magnetic-el px-12 py-5 rounded-full bg-white text-aether-base font-body text-sm font-semibold tracking-wide hover:shadow-[0_0_40px_rgba(0,229,255,0.4)] transition-all inline-block">
+                Explore Movements
+            </a>
+        </div>
+    </section>
+
+    <footer class="pt-24 pb-12 relative border-t border-white/5 z-10">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12 mb-20 text-center md:text-left">
+            <div class="md:col-span-1">
+                <h2 class="font-heading text-3xl italic mb-6">AETHER</h2>
+                <p class="font-body text-xs text-white/50 leading-relaxed uppercase tracking-widest">
+                    State of Flow.<br>Dhaka, Bangladesh.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="font-body text-[10px] uppercase tracking-widest text-white/40 mb-6">Exploration</h4>
+                <ul class="space-y-4 font-body text-sm text-white/80">
+                    <li><a href="ethos.html" class="text-aether-cyan magnetic-el">Philosophy</a></li>
+                    <li><a href="movements.html" class="hover:text-aether-cyan transition-colors magnetic-el">Movements</a></li>
+                    <li><a href="guides.html" class="hover:text-aether-cyan transition-colors magnetic-el">Guides</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-body text-[10px] uppercase tracking-widest text-white/40 mb-6">Connection</h4>
+                <ul class="space-y-4 font-body text-sm text-white/80">
+                    <li><a href="schedule.html" class="hover:text-aether-cyan transition-colors magnetic-el">The Rhythm</a></li>
+                    <li><a href="pricing.html" class="hover:text-aether-cyan transition-colors magnetic-el">Energy Exchange</a></li>
+                    <li><a href="contact.html" class="hover:text-aether-cyan transition-colors magnetic-el">Portal</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-body text-[10px] uppercase tracking-widest text-white/40 mb-6">Sanctuary</h4>
+                <address class="not-italic font-body text-sm text-white/80 space-y-2">
+                    <p>Level 3, The Glasshouse</p>
+                    <p>Gulshan Avenue, Dhaka</p>
+                    <p class="mt-4 pt-4 border-t border-white/10 inline-block"><a href="tel:+8801711000000" class="hover:text-aether-cyan transition-colors magnetic-el">+880 1711 000000</a></p>
+                </address>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 border-t border-white/10 pt-8">
+            <p class="font-body text-[10px] text-white/40 tracking-[0.2em] uppercase">&copy; 2026 AETHER FLOW BD.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Custom Liquid Cursor & Magnetic Elements
+        const dot = document.getElementById('cursor-dot');
+        const aura = document.getElementById('cursor-aura');
+        let mouseX = 0, mouseY = 0;
+        let auraX = 0, auraY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            dot.style.left = mouseX + 'px';
+            dot.style.top = mouseY + 'px';
+        });
+
+        function animateAura() {
+            auraX += (mouseX - auraX) * 0.15;
+            auraY += (mouseY - auraY) * 0.15;
+            aura.style.left = auraX + 'px';
+            aura.style.top = auraY + 'px';
+            requestAnimationFrame(animateAura);
+        }
+        animateAura();
+
+        // Magnetic Orb Logic
+        const orb = document.getElementById('magnetic-orb');
+        document.addEventListener('mousemove', (e) => {
+            const rect = orb.getBoundingClientRect();
+            const orbCenterX = rect.left + rect.width / 2;
+            const orbCenterY = rect.top + rect.height / 2;
+            
+            const distX = e.clientX - orbCenterX;
+            const distY = e.clientY - orbCenterY;
+            const distance = Math.sqrt(distX * distX + distY * distY);
+            
+            if (distance < 150) {
+                const pullX = distX * 0.3; 
+                const pullY = distY * 0.3;
+                orb.style.transform = `translate(${pullX}px, ${pullY}px) scale(1.1)`;
+            } else {
+                orb.style.transform = `translate(0px, 0px) scale(1)`;
+            }
+        });
+
+        const magnetics = document.querySelectorAll('.magnetic-el, a, button, input');
+        magnetics.forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+        // 2. Preloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 1000);
+            }, 500);
+        });
+
+        // 3. Orb Menu Toggle
+        const menu = document.getElementById('glass-menu');
+        const closeMenu = document.getElementById('close-menu');
+
+        orb.addEventListener('click', () => {
+            menu.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            orb.style.opacity = '0';
+        });
+
+        closeMenu.addEventListener('click', () => {
+            menu.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            orb.style.opacity = '1';
+        });
+
+        // 4. Scroll Reveal Observer
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => observer.observe(el));
+
+        // 5. Interactive Flow State Matrix Logic
+        const flowMatrix = document.getElementById('flow-matrix');
+        const flowCursor = document.getElementById('flow-cursor');
+        const stateText = document.getElementById('flow-state-text');
+        const descText = document.getElementById('flow-desc-text');
+
+        flowMatrix.addEventListener('mouseenter', () => {
+            flowCursor.style.opacity = '1';
+            stateText.classList.remove('text-white/20', 'blur-[2px]');
+            descText.style.opacity = '1';
+        });
+
+        flowMatrix.addEventListener('mouseleave', () => {
+            flowCursor.style.opacity = '0';
+            stateText.innerText = "ENTER MATRIX";
+            stateText.classList.add('text-white/20', 'blur-[2px]');
+            descText.style.opacity = '0';
+        });
+
+        flowMatrix.addEventListener('mousemove', (e) => {
+            const rect = flowMatrix.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Move glow cursor
+            flowCursor.style.left = x + 'px';
+            flowCursor.style.top = y + 'px';
+
+            // Calculate percentages (0 to 1)
+            // X = Skill (0 left to 1 right)
+            // Y = Challenge (1 top to 0 bottom, reversed for calculation)
+            const skill = x / rect.width;
+            const challenge = 1 - (y / rect.height);
+
+            let state = "";
+            let desc = "";
+            let color = "";
+
+            // Csikszentmihalyi Flow Model approximation
+            if (challenge > 0.6 && skill < 0.4) {
+                state = "ANXIETY";
+                desc = "High Challenge, Low Skill. Frustration occurs.";
+                color = "#FF007F"; // Magenta
+            } else if (challenge < 0.4 && skill > 0.6) {
+                state = "RELAXATION";
+                desc = "Low Challenge, High Skill. Comfort zone.";
+                color = "#7000FF"; // Purple
+            } else if (Math.abs(challenge - skill) < 0.2 && challenge > 0.5) {
+                state = "FLOW STATE";
+                desc = "Perfect balance. Time dilates. Optimal output.";
+                color = "#00E5FF"; // Cyan
+            } else if (challenge < 0.3 && skill < 0.3) {
+                state = "APATHY";
+                desc = "Low Challenge, Low Skill. Disengagement.";
+                color = "#ffffff";
+            } else {
+                state = "AROUSAL";
+                desc = "Pushing boundaries. Entering focus.";
+                color = "#F3F4F6";
+            }
+
+            stateText.innerText = state;
+            stateText.style.color = color;
+            descText.innerText = desc;
+        });
+
+    </script>
+</body>
+</html>
